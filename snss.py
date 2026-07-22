@@ -13,8 +13,9 @@ def handle_packet(pkt: Packet) -> None:
     elif pkt.haslayer(TCP):
         payload = bytes(pkt[TCP].payload)
         if is_tls_hello_client(payload):
-           host = 'sni ' + get_sni(payload) 
+            host = 'sni ' + get_sni(payload) 
         else: return
+
     else: return
     print(host)
 
@@ -89,11 +90,13 @@ def extract_sni_host(data:bytes) -> bytes:
     return data[9:9+length]
 
 def read_bytes(binary:bytes, index: int, length = 1) -> int:
-    return int.from_bytes(binary[index:index+length], byteorder='big')
-
+    try:
+        return int.from_bytes(binary[index:index+length], byteorder='big')
+    except IndexError:
+        print(f"Index {index} out of range")
 
 def is_tls_hello_client(payload: bytes) -> bool:
-    return payload[0] == 0x16 and len(payload) > 5 and payload[5] == 0x01 # is TLS and is Hello Client
+    return len(payload) > 0 and payload[0] == 0x16 and len(payload) > 5 and payload[5] == 0x01 # is TLS and is Hello Client
 
 def main():
     filters = 'tcp port 443 or udp port 53'
